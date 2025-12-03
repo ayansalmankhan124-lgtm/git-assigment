@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Digital Clock & Stopwatch</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+<style>
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+        font-family: 'Poppins', sans-serif;
+    }
+
+    body {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        min-height: 100vh;
+        background-image: url('https://images.unsplash.com/photo-1757265235045-afaa166036d5?w=400&auto=format&fit=crop&q=60');
+        background-size: cover;
+        background-position: center;
+        color: #fff;
+        padding: 20px;
+    }
+
+    .container {
+        width: 100%;
+        max-width: 520px;
+        padding: 30px;
+        border-radius: 25px;
+        text-align: center;
+        backdrop-filter: blur(7px);
+        box-shadow: 0 15px 50px rgba(0, 255, 255, 0.2);
+    }
+
+    h1 {
+        font-family: 'Orbitron', sans-serif;
+        font-size: 32px;
+        color: #0ff;
+        text-shadow: 0 0 15px #0ff;
+        letter-spacing: 2px;
+        margin-bottom: 25px;
+    }
+
+    .clock {
+        font-family: 'Orbitron', sans-serif;
+        font-size: 70px;
+        letter-spacing: 5px;
+        padding: 20px;
+        border-radius: 20px;
+        background: rgba(15,32,39,0.8);
+        box-shadow: inset 0 0 20px rgba(0, 255, 255, 0.2), 0 10px 30px rgba(0, 255, 255, 0.3);
+        text-shadow: 0 0 15px #0ff;
+        animation: glow 1.5s ease-in-out infinite alternate;
+        margin-bottom: 40px;
+    }
+
+ #display {
+    width: 100%;            
+    font-size: 70px;
+    padding: 20px;
+    box-sizing: border-box; 
+    border-radius: 20px;
+    background: rgba(15,32,39,0.8);
+    box-shadow: inset 0 0 20px rgba(0, 255, 255, 0.2), 0 10px 30px rgba(0, 255, 255, 0.3);
+    text-shadow: 0 0 15px #0ff;
+    animation: glow 1.5s ease-in-out infinite alternate;
+    margin-bottom: 40px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-align: center;     
+}
+
+    @keyframes glow {
+        0% { text-shadow: 0 0 10px #0ff; }
+        100% { text-shadow: 0 0 25px #0ff; }
+    }
+
+    .colon {
+        animation: blink 1s steps(1, start) infinite;
+    }
+
+    @keyframes blink {
+        0%,50% { opacity: 1; }
+        51%,100% { opacity: 0; }
+    }
+
+    .buttons {
+        display: flex;
+        justify-content: center;
+        gap: 15px;
+        flex-wrap: wrap;
+        margin-bottom: 20px;
+    }
+
+    button {
+        padding: 12px 24px;
+        font-size: 16px;
+        border-radius: 12px;
+        border: none;
+        cursor: pointer;
+        transition: 0.3s;
+        font-weight: 700;
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.5);
+    }
+
+    .start { background: #00c853; color: #fff; }
+    .stop { background: #d50000; color: #fff; }
+    .reset { background: #607d8b; color: #fff; }
+    .lap { background: #ff6d00; color: #fff; }
+
+    button:hover {
+        transform: scale(1.1);
+        box-shadow: 0 8px 25px rgba(0, 0, 0, 0.6);
+    }
+
+    .laps {
+        max-height: 200px;
+        overflow-y: auto;
+        display: flex;
+        flex-direction: column-reverse;
+        gap: 8px;
+        width: 100%;
+    }
+
+    .lap-item {
+        background: rgba(15,32,39,0.8);
+        padding: 8px 15px;
+        border-radius: 12px;
+        display: flex;
+        justify-content: space-between;
+        font-weight: 600;
+        color: #0ff;
+        box-shadow: inset 0 0 10px rgba(0,255,255,0.2), 0 2px 10px rgba(0,255,255,0.2);
+    }
+
+    @media(max-width:480px) {
+        #display { font-size: 45px; min-width: 300px; }
+    }
+</style>
+</head>
+<body>
+
+<div class="container">
+
+    <h1>Digital Clock</h1>
+    <div class="clock" id="clock">
+        <span class="hour">00</span><span class="colon">:</span>
+        <span class="minute">00</span><span class="colon">:</span>
+        <span class="second">00</span>
+    </div>
+
+    <h1>Stopwatch</h1>
+    <div class="stopwatch">
+        <div id="display">00:00:00:00</div>
+
+        <div class="buttons">
+            <button class="start" onclick="startWatch()">Start</button>
+            <button class="stop" onclick="stopWatch()">pause</button>
+            <button class="reset" onclick="resetWatch()">Reset</button>
+            <button class="lap" onclick="lapWatch()">Lap</button>
+        </div>
+
+        <div class="laps" id="laps"></div>
+    </div>
+</div>
+
+<script>
+   
+    function updateClock() {
+        const now = new Date();
+        document.querySelector('.hour').textContent = String(now.getHours()).padStart(2,'0');
+        document.querySelector('.minute').textContent = String(now.getMinutes()).padStart(2,'0');
+        document.querySelector('.second').textContent = String(now.getSeconds()).padStart(2,'0');
+    }
+    setInterval(updateClock, 1000);
+    updateClock();
+
+    let hr = 0, min = 0, sec = 0, ms = 0;
+    let interval = null;
+    let lapCounter = 0;
+
+    const display = document.getElementById("display");
+    const lapsContainer = document.getElementById("laps");
+
+    function updateDisplay() {
+        display.textContent =
+            `${String(hr).padStart(2,'0')}:${String(min).padStart(2,'0')}:${String(sec).padStart(2,'0')}:${String(ms).padStart(3,'0')}`;
+    }
+
+    function runWatch() {
+        ms += 10;
+        if (ms >= 1000) { ms = 0; sec++; }
+        if (sec >= 60) { sec = 0; min++; }
+        if (min >= 60) { min = 0; hr++; }
+        updateDisplay();
+    }
+
+    function startWatch() {
+        if (!interval) interval = setInterval(runWatch, 10);
+    }
+
+    function stopWatch() {
+        clearInterval(interval);
+        interval = null;
+    }
+
+    function resetWatch() {
+        stopWatch();
+        hr = min = sec = ms = lapCounter = 0;
+        updateDisplay();
+        lapsContainer.innerHTML = '';
+    }
+
+    function lapWatch() {
+        lapCounter++;
+        const lapTime =
+            `${String(hr).padStart(2,'0')}:${String(min).padStart(2,'0')}:${String(sec).padStart(2,'0')}:${String(ms).padStart(3,'0')}`;
+
+        const lapItem = document.createElement('div');
+        lapItem.classList.add('lap-item');
+        lapItem.textContent = `Lap ${lapCounter}`;
+
+        const lapSpan = document.createElement('span');
+        lapSpan.textContent = lapTime;
+
+        lapItem.appendChild(lapSpan);
+        lapsContainer.prepend(lapItem);
+    }
+</script>
+
+</body>
+</html>
